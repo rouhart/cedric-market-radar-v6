@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cédric Market Radar V6 expérimentale</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #091525;
+  color: #eaf3ff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #12243b;
+  padding: 25px;
+  border-bottom: 1px solid #345;
+}
+
+h1 {
+  color: #38d7ae;
+  margin: 0;
+}
+
+main {
+  max-width: 1400px;
+  margin: auto;
+  padding: 20px;
+}
+
+p, small { color: #a9c5e4; }
+
+section {
+  background: #15263d;
+  border: 1px solid #30445d;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 18px 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+button, select {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #48647e;
+  font-size: 15px;
+}
+
+button {
+  background: #22bda0;
+  color: #06202a;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled { opacity: 0.5; }
+
+select {
+  background: #1c3854;
+  color: white;
+}
+
+.scroll { overflow-x: auto; }
+
+table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 13px;
+  text-align: left;
+  border-bottom: 1px solid #30445d;
+}
+
+th { color: #9fc4e7; }
+
+.buy { color: #3be2ae; }
+.sell { color: #ff7086; }
+.wait { color: #ffc96d; }
+.muted { color: #a9c5e4; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(200px, 1fr)
+  );
+  gap: 12px;
+}
+
+.card {
+  background: #1a3049;
+  padding: 16px;
+  border-radius: 10px;
+}
+
+.card strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 19px;
+}
+
+#status {
+  background: #1b344d;
+  padding: 15px;
+  border-radius: 10px;
+  margin: 18px 0;
+}
+
+footer {
+  padding: 20px;
+  color: #a9c5e4;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>◇ CÉDRIC MARKET RADAR V6 EXPÉRIMENTALE</h1>
+ <p>
+    Analyse technique multitimeframe
+    • Données de marché à la demande
+ </p>
+</header>
+
+<main>
+
+<section>
+ <h2>Tableau de bord</h2>
+
+ <div class="controls">
+
+ <button id="refresh">
+      ↻ Actualiser les analyses
+ </button>
+
+ <label>
+      Actualisation
+ <select id="frequency">
+ <option value="0">Manuelle</option>
+ <option value="300000">5 minutes</option>
+ <option value="900000">15 minutes</option>
+ </select>
+ </label>
+
+ <label>
+      Crypto
+ <select id="asset"></select>
+ </label>
+
+ <label>
+      Timeframe
+ <select id="tf">
+ <option value="15m">M15</option>
+ <option value="1h">H1</option>
+ <option value="4h">H4</option>
+ <option value="1d">D1</option>
+ <option value="1w">W1</option>
+ </select>
+ </label>
+
+ </div>
+
+ <div id="status" role="status">
+    Clique sur Actualiser les analyses.
+ </div>
+</section>
+
+<section>
+ <h2>Vue des marchés</h2>
+
+ <div class="scroll">
+ <table>
+ <thead>
+ <tr>
+ <th>Crypto</th>
+ <th>Prix USDT</th>
+ <th>M15</th>
+ <th>H1</th>
+ <th>H4</th>
+ <th>D1</th>
+ <th>W1</th>
+ <th>Synthèse</th>
+ </tr>
+ </thead>
+ <tbody id="rows"></tbody>
+ </table>
+ <div style="margin-top:12px; padding:10px; font-size:14px; color:#eaf3ff;">
+  🔴 Pilier &nbsp;&nbsp;
+  🟢 Fort potentiel &nbsp;&nbsp;
+  🟠 Spéculatif
+</div> 
+ </div>
+</section>
+
+<section>
+ <h2 id="detailTitle">Analyse détaillée</h2>
+ <div id="detail" class="cards"></div>
+</section>
+
+<section>
+ <h2>Autres marchés</h2>
+
+ <div class="cards">
+ <div class="card">
+ <strong>S&P 500</strong>
+ <p>Non connecté</p>
+ </div>
+
+ <div class="card">
+ <strong>Or (XAU/USD)</strong>
+ <p>Non connecté</p>
+ </div>
+ </div>
+</section>
+
+<section>
+ <h2>Fiabilité des signaux</h2>
+
+ <p>
+    Les signaux sont calculés uniquement
+    sur des bougies clôturées.
+ </p>
+
+ <p>
+    Achat potentiel :
+    prix supérieur à EMA 200,
+    EMA 20 supérieure à EMA 50,
+    RSI entre 50 et 70,
+    histogramme MACD positif.
+ </p>
+
+ <p>
+    Vente potentielle :
+    prix inférieur à EMA 200,
+    EMA 20 inférieure à EMA 50,
+    RSI inférieur à 50,
+    histogramme MACD négatif.
+ </p>
+
+ <p>
+    Sinon : ATTENTE.
+    Les signaux ne constituent pas
+    des recommandations financières.
+ </p>
+</section>
+
+</main>
+
+<footer>
+  Cédric Market Radar V6 expérimentale
+  • TEST LOCAL - signaux alternatifs desactives - Prototype expérimental
+  • Aucun ordre automatique
+</footer>
+
+<script>
+"use strict";
+
+const assets = [
+  // Piliers
+  "BTC", "ETH", "SOL", "LINK", "AAVE",
+
+  // Fort potentiel
+  "HYPE", "SUI", "ONDO", "NEAR", "RENDER", "TAO", "MORPHO",
+
+  // Spéculatifs
+  "TIA", "ARB", "INJ", "AVAX", "GRAM",
+  "UNI", "POL", "HBAR", "XLM"
+];
+
+const timeframes = [
+  "15m", "1h", "4h", "1d", "1w"
+];
+
+const cache = {};
+let timer = null;
+let loading = false;
+
+const el = id => document.getElementById(id);
+
+el("asset").innerHTML = assets.map(
+  symbol => `<option>${symbol}</option>`
+).join("");
+
+function format(value) {
+  if (!Number.isFinite(value)) return "—";
+
+  return new Intl.NumberFormat("fr-FR", {
+    maximumFractionDigits: value < 1 ? 6 : 2
+  }).format(value);
+}
+
+function signalText(signal) {
+  if (signal === "strong_buy") return "ACHAT CONFIRMÉ";
+  if (signal === "buy") return "ACHAT potentiel";
+  if (signal === "strong_sell") return "VENTE CONFIRMÉE";
+  if (signal === "sell") return "VENTE potentielle";
+  if (signal === "wait") return "ATTENTE";
+  return "Indisponible";
+}
+
+function signalClass(signal) {
+  if (signal === "strong_buy") return "buy";
+  if (signal === "buy") return "buy";
+  if (signal === "strong_sell") return "sell";
+  if (signal === "sell") return "sell";
+  if (signal === "wait") return "wait";
+  return "muted";
+}
+
+function ema(values, period) {
+  const alpha = 2 / (period + 1);
+  let previous = values[0];
+
+  return values.map((value, index) => {
+    if (index === 0) return previous;
+
+    previous =
+      value * alpha +
+      previous * (1 - alpha);
+
+    return previous;
+  });
+}
+
+function average(values) {
+  return values.reduce((a, b) => a + b, 0)
+    / values.length;
+}
+
+function analyze(candles) {
+  if (candles.length < 210) {
+  return {
+    signal: null,
+    price: candles.length
+      ? candles[candles.length - 1].close
+      : null,
+    time: candles.length
+      ? candles[candles.length - 1].time
+      : null,
+    candlesAvailable: candles.length,
+    partial: true
+  };
+}
+
+  const closes = candles.map(c => c.close);
+
+  const ema20 = ema(closes, 20);
+  const ema50 = ema(closes, 50);
+  const ema200 = ema(closes, 200);
+
+  const changes = closes.slice(1).map(
+    (value, i) => value - closes[i]
+  );
+
+  const gains = ema(
+    changes.map(x => Math.max(0, x)), 14
+  );
+
+  const losses = ema(
+    changes.map(x => Math.max(0, -x)), 14
+  );
+
+  const gain = gains.at(-1);
+  const loss = losses.at(-1);
+
+  const rsi = loss === 0
+    ? (gain === 0 ? 50 : 100)
+    : 100 - 100 / (1 + gain / loss);
+
+  const fast = ema(closes, 12);
+  const slow = ema(closes, 26);
+
+  const macd = fast.map(
+    (value, i) => value - slow[i]
+  );
+
+  const macdSignal = ema(macd, 9);
+
+  const histogram =
+    macd.at(-1) - macdSignal.at(-1);
+
+  const trueRanges = candles.map((c, i) => {
+    if (i === 0) return c.high - c.low;
+
+    const previous = candles[i - 1].close;
+
+    return Math.max(
+      c.high - c.low,
+      Math.abs(c.high - previous),
+      Math.abs(c.low - previous)
+    );
+  });
+
+  const atr = ema(trueRanges, 14).at(-1);
+
+  const recentVolumes = candles
+    .slice(-20)
+    .map(c => c.volume);
+
+  const meanVolume = average(recentVolumes);
+
+  const relativeVolume = meanVolume > 0
+    ? candles.at(-1).volume / meanVolume
+    : null;
+
+  const price = closes.at(-1);
+
+  const bullish =
+    price > ema200.at(-1) &&
+    ema20.at(-1) > ema50.at(-1) &&
+    rsi >= 50 &&
+    rsi < 70 &&
+    histogram > 0;
+
+  const bearish =
+    price < ema200.at(-1) &&
+    ema20.at(-1) < ema50.at(-1) &&
+    rsi < 50 &&
+    histogram < 0;
+
+const volumeConfirmed =
+  relativeVolume !== null &&
+  relativeVolume >= 1.5;
+
+const signal = bullish
+  ? (volumeConfirmed ? "strong_buy" : "buy")
+  : bearish
+    ? (volumeConfirmed ? "strong_sell" : "sell")
+    : "wait";
+  // Score technique provisoire sur 80 points
+let technicalScore = 0;
+
+// Tendance EMA : 25 points
+if (price > ema200.at(-1)) technicalScore += 10;
+if (ema20.at(-1) > ema50.at(-1)) technicalScore += 15;
+
+// RSI : 20 points
+if (rsi >= 50 && rsi < 70) technicalScore += 20;
+
+// MACD : 20 points
+if (histogram > 0) technicalScore += 20;
+
+// Volume : 15 points
+if (relativeVolume !== null) {
+  if (relativeVolume >= 1.5) technicalScore += 15;
+  else if (relativeVolume >= 1) technicalScore += 8;
+}
+
+  return {
+    price,
+    rsi,
+    histogram,
+    atr,
+    relativeVolume,
+      technicalScore,
+    ema20: ema20.at(-1),
+    ema50: ema50.at(-1),
+    ema200: ema200.at(-1),
+    signal,
+    time: candles.at(-1).time
+  };
+}
+
+// V6 experimentale : historique alternatif pour HYPE seulement.
+// Ne jamais fusionner les bougies de Binance et Hyperliquid.
+async function fetchHypeAlternative(timeframe) {
+  if (!["1d", "4h"].includes(timeframe)) return null;
+  const now = Date.now();
+  const lookback = timeframe === "1d" ? 900 : 120;
+  const response = await fetch("https://api.hyperliquid.xyz/info", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({type:"candleSnapshot",req:{
+      coin:"@107", interval:timeframe,
+      startTime:now-lookback*86400000, endTime:now
+    }}), cache:"no-store"
+  });
+  if (!response.ok) throw new Error("Hyperliquid HTTP " + response.status);
+  const data = await response.json();
+  if (!Array.isArray(data)) throw new Error("Reponse Hyperliquid invalide");
+  const candles = data.filter(row => Number(row.T) < now).map(row => ({
+    time:Number(row.T), openTime:Number(row.t), high:Number(row.h),
+    low:Number(row.l), close:Number(row.c), volume:Number(row.v)
+  })).filter(c => Object.values(c).every(Number.isFinite))
+    .sort((a,b) => a.openTime-b.openTime);
+  const step = timeframe === "1d" ? 86400000 : 14400000;
+  if (candles.length < 210 || candles.some((c,i) =>
+      i && c.openTime-candles[i-1].openTime !== step)) return null;
+  const result = analyze(candles);
+  // Les calculs sont visibles, mais aucun signal alternatif n'est exploitable.
+  result.signal = null;
+  result.experimental = true;
+  result.source = "Hyperliquid HYPE/USDC spot (TEST)";
+  return result;
+}
+
+async function fetchCandles(symbol, timeframe) {
+  const hosts = [
+    "https://data-api.binance.vision",
+    "https://api.binance.com"
+  ];
+
+  for (const host of hosts) {
+    try {
+      const url =
+        `${host}/api/v3/klines?symbol=` +
+        `${symbol}USDT&interval=${timeframe}` +
+        `&limit=300`;
+
+      const controller = new AbortController();
+
+      const timeout = setTimeout(
+        () => controller.abort(), 12000
+      );
+
+      let response;
+
+      try {
+        response = await fetch(url, {
+          signal: controller.signal,
+          cache: "no-store"
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      const data = await response.json();
+
+      if (!Array.isArray(data)) {
+        throw new Error("Réponse invalide");
+      }
+
+      const now = Date.now();
+
+      const candles = data
+        .filter(row => Number(row[6]) < now)
+        .map(row => ({
+          time: Number(row[6]),
+          high: Number(row[2]),
+          low: Number(row[3]),
+          close: Number(row[4]),
+          volume: Number(row[5])
+        }))
+        .filter(c =>
+          Object.values(c).every(Number.isFinite)
+        );
+
+     if (candles.length === 0) {
+  throw new Error("Aucune bougie disponible");
+}
+
+      const primary = analyze(candles);
+      primary.source = "Binance " + symbol + "/USDT";
+      if (symbol === "HYPE" && primary.partial && ["1d","4h"].includes(timeframe)) {
+        try {
+          const alternative = await fetchHypeAlternative(timeframe);
+          if (alternative) return alternative;
+        } catch (e) { console.warn("Source alternative HYPE", e); }
+      }
+      return primary;
+
+    } catch (error) {
+      console.warn(symbol, timeframe, error);
+    }
+  }
+
+  return null;
+}
+
+function summary(results) {
+  const h4 = results["4h"];
+  const d1 = results["1d"];
+  const w1 = results["1w"];
+
+  if (!h4?.signal || !d1?.signal || !w1?.signal) {
+    return null;
+  }
+
+  const signals = [h4.signal, d1.signal, w1.signal];
+
+  const bullish = signals.every(s =>
+    s === "buy" || s === "strong_buy"
+  );
+
+  const bearish = signals.every(s =>
+    s === "sell" || s === "strong_sell"
+  );
+
+  if (bullish) {
+    return signals.every(s => s === "strong_buy")
+      ? "strong_buy"
+      : "buy";
+  }
+
+  if (bearish) {
+    return signals.every(s => s === "strong_sell")
+      ? "strong_sell"
+      : "sell";
+  }
+
+  return "wait";
+}
+
+  // V5 : une synthèse provisoire n'est jamais un signal confirmé.
+  // Elle exige au moins deux périodes complètes parmi H4, D1 et W1.
+  function synthesisInfo(results) {
+    const periods = ["4h", "1d", "1w"];
+    const valid = periods.filter(tf =>
+      results[tf] && !results[tf].partial && results[tf].signal
+    );
+    if (valid.length === 3) {
+      return { text: signalText(summary(results)), provisional: false,
+        count: 3 };
+    }
+    if (valid.length < 2) {
+      return { text: "SYNTHÈSE INCOMPLÈTE", provisional: true,
+        count: valid.length };
+    }
+    const signals = valid.map(tf => results[tf].signal);
+    const buys = signals.every(s => ["buy", "strong_buy"].includes(s));
+    const sells = signals.every(s => ["sell", "strong_sell"].includes(s));
+    // Ne pas utiliser le mot CONFIRMÉ pour des périodes manquantes.
+    const text = buys ? "ACHAT potentiel" :
+      sells ? "VENTE potentielle" : "ATTENTE";
+    return { text: text + " (PROVISOIRE " + valid.length + "/3)",
+      provisional: true, count: valid.length };
+  }
+function timeframeScore(results) {
+  const periods = ["4h", "1d", "1w"];
+
+  // Ne pas pénaliser les historiques incomplets
+  if (periods.some(tf =>
+    !results[tf] || results[tf].partial
+  )) {
+    return null;
+  }
+
+  const bullishCount = periods.filter(tf =>
+    ["buy", "strong_buy"].includes(results[tf].signal)
+  ).length;
+
+  if (bullishCount === 3) return 20;
+  if (bullishCount === 2) return 10;
+  return 0;
+}
+function render() {
+  const tbody = el("rows");
+  tbody.replaceChildren();
+
+  for (const symbol of assets) {
+    const results = cache[symbol] || {};
+    const row = document.createElement("tr");
+const groupDot =
+  ["BTC", "ETH", "SOL", "LINK", "AAVE"].includes(symbol) ? "🔴" :
+  ["HYPE", "SUI", "ONDO", "NEAR", "RENDER", "TAO", "MORPHO"].includes(symbol) ? "🟢" :
+  "🟠";
+    const values = [
+    `${groupDot} ${symbol}`,
+      format(results["15m"]?.price),
+      ...timeframes.map(
+        tf => results[tf]?.experimental ? "TEST HYPE" : (results[tf]?.partial
+  ? "ANALYSE PARTIELLE"
+  : signalText(results[tf]?.signal))
+      ),
+        synthesisInfo(results).text
+    ];
+
+    values.forEach((value, index) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+
+      if (index >= 2) {
+          const signal = index === 7
+            ? (synthesisInfo(results).provisional ? null : summary(results))
+          : results[timeframes[index - 2]]?.signal;
+
+        cell.className = signalClass(signal);
+      }
+
+      row.appendChild(cell);
+    });
+
+    tbody.appendChild(row);
+  }
+
+  const symbol = el("asset").value;
+  const timeframe = el("tf").value;
+
+  const analysis = cache[symbol]?.[timeframe];
+const multiScore = timeframeScore(cache[symbol] || {});
+  const opportunityScore =
+  analysis?.technicalScore == null || multiScore === null
+    ? null : analysis.technicalScore + multiScore;
+  el("detailTitle").textContent =
+    `${symbol} • ${timeframe.toUpperCase()}`;
+
+  const detail = el("detail");
+  detail.replaceChildren();
+
+  const values = analysis
+    ? [
+          ["Signal", analysis.experimental ? "TEST - AUCUN SIGNAL" : (analysis.partial ? "ANALYSE PARTIELLE" : signalText(analysis.signal))],
+          ["Synthèse H4/D1/W1", synthesisInfo(cache[symbol] || {}).text],
+      ["Historique", analysis.partial ? analysis.candlesAvailable + " bougies disponibles sur 210 nécessaires" : "Analyse complète"],
+        ["Source", analysis.source || ("Binance " + symbol + "/USDT")],
+        ["Prix (devise de la source)", format(analysis.price)],
+        ["RSI 14", format(analysis.rsi)],
+      ["Score opportunité", opportunityScore === null ? "Indisponible" : `${opportunityScore}/100`],
+      ["Score technique", analysis.technicalScore == null ? "Indisponible" : `${analysis.technicalScore}/80`],
+        ["MACD histogramme",
+          format(analysis.histogram)],
+        ["EMA 20", format(analysis.ema20)],
+        ["EMA 50", format(analysis.ema50)],
+        ["EMA 200", format(analysis.ema200)],
+        ["ATR 14", format(analysis.atr)],
+        ["Volume relatif",
+          analysis.relativeVolume === null
+            ? "Indisponible"
+            : format(analysis.relativeVolume) + " ×"],
+        ["Dernière bougie clôturée",
+          new Date(analysis.time).toLocaleString("fr-FR")]
+      ]
+    : [
+        ["Données", "Indisponibles"]
+      ];
+
+  values.forEach(([title, value]) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const caption = document.createElement("small");
+    caption.textContent = title;
+
+    const result = document.createElement("strong");
+    result.textContent = value;
+
+    card.append(caption, result);
+    detail.appendChild(card);
+  });
+}
+
+async function refresh() {
+  if (loading) return;
+
+  loading = true;
+  el("refresh").disabled = true;
+
+  let completed = 0;
+
+  try {
+    for (const symbol of assets) {
+      cache[symbol] = {};
+
+      for (const timeframe of timeframes) {
+        el("status").textContent =
+          `Analyse ${symbol} ${timeframe} : ` +
+          `${completed}/105 disponibles`;
+
+        const result = await fetchCandles(
+          symbol, timeframe
+        );
+
+        cache[symbol][timeframe] = result;
+
+        if (result && !result.partial) completed++;
+
+        render();
+      }
+    }
+
+    el("status").textContent =
+      `Dernière actualisation : ` +
+      new Date().toLocaleString("fr-FR") +
+      `${completed}/105 analyses disponibles.`;
+
+  } finally {
+    loading = false;
+    el("refresh").disabled = false;
+  }
+}
+
+function configureTimer() {
+  if (timer) clearInterval(timer);
+
+  const delay = Number(el("frequency").value);
+
+  if (delay > 0) {
+    timer = setInterval(refresh, delay);
+  }
+}
+
+el("refresh").addEventListener("click", refresh);
+el("asset").addEventListener("change", render);
+el("tf").addEventListener("change", render);
+
+el("frequency").addEventListener(
+  "change", configureTimer
+);
+
+render();
+</script>
+
+</body>
+</html>
+
+
